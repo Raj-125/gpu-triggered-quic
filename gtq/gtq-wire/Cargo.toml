@@ -1,0 +1,8 @@
+[package]
+name = "gtq-wire"
+version.workspace = true
+edition.workspace = true
+description = "Wire format, reference generator and receiver loop shared by gtq-bench and gtq-recv; no GPU dependency"
+
+[dependencies]
+libc.workspace = true

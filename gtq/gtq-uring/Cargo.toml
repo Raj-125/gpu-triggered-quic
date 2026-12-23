@@ -1,0 +1,8 @@
+[package]
+name = "gtq-uring"
+version.workspace = true
+edition.workspace = true
+description = "Raw io_uring (SQPOLL | NO_MMAP | NO_SQARRAY) on caller-owned memory, with explicit SQ ownership"
+
+[dependencies]
+libc.workspace = true

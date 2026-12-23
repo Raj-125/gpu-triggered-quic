@@ -1,0 +1,171 @@
+#### run 1/5
+== Setup ==
+  [32m✔[0m io_uring_setup(SQPOLL|NO_MMAP|NO_SQARRAY) raw syscall: flags 0x14002, SQ 8 / CQ 16, sq_thread_idle 20 ms
+  [32m✔[0m SQPOLL thread tid 833639 on CPU 8
+  GPU: NVIDIA GeForce RTX 4090 Laptop GPU (sm_89), pageableMemoryAccess=1
+  [32m✔[0m cudaHostRegister(live ring region, 8192 B) -> device base 0x7f90a6114000
+
+== T1: GPU-authored NOP ==
+  [32m✔[0m NOP written by GPU, consumed by SQPOLL, CQE res=0
+    wakeup syscalls so far 1
+
+== T2: one GPU-authored UDP send ==
+  [32m✔[0m SEND 256 B -> 127.0.0.1:38586, CQE res=256, receiver payload intact
+
+== T3: 100000 GPU-authored sends through a 8-entry SQ, 8 buffer slots ==
+  [32m✔[0m all sends completed and received in order, no corruption/poison
+    100000 CQEs, 100000 datagrams, missing 0, reordered 0, corrupt 0, poison 0, cqe errors 0
+    SQ wraparounds 12500, khead PCIe reloads 12504 (0.13/send), SQ-full spins 0, slot-wait spins 0
+    122078 sends/s end-to-end (one GPU thread, flow-controlled; not a perf number)
+
+== T4: idle gaps vs sq_thread_idle = 20 ms ==
+  [32m✔[0m sleeping poller woken exactly once per send; awake poller never
+    10 sends, 60 ms gaps -> 10 wakeup syscalls (expected 10)
+    10 sends, 2 ms gaps -> 0 wakeup syscalls (expected 0)
+
+== T5: SQ-full backpressure (burst into a sleeping poller) ==
+  [32m✔[0m SQ filled, GPU waited on khead, all NOPs completed exactly once
+    64 NOPs, max SQ in flight 8/8, SQ-full spins 2043, wakeup syscalls 1 (M1: 2-5)
+
+== Summary ==
+  [32m✔[0m GPU-authored io_uring submission from Rust host: WORKS
+    CPU submit-side syscalls: 12 (SQ_WAKEUP only, 0 with flag still set after grace); CPU SQ tail writes: 0 (Sq consumed by into_gpu)
+    SQPOLL thread work time (fdinfo SqWorkTime): 253732 µs
+
+#### run 2/5
+== Setup ==
+  [32m✔[0m io_uring_setup(SQPOLL|NO_MMAP|NO_SQARRAY) raw syscall: flags 0x14002, SQ 8 / CQ 16, sq_thread_idle 20 ms
+  [32m✔[0m SQPOLL thread tid 833809 on CPU -1
+  GPU: NVIDIA GeForce RTX 4090 Laptop GPU (sm_89), pageableMemoryAccess=1
+  [32m✔[0m cudaHostRegister(live ring region, 8192 B) -> device base 0x7f90a6114000
+
+== T1: GPU-authored NOP ==
+  [32m✔[0m NOP written by GPU, consumed by SQPOLL, CQE res=0
+    wakeup syscalls so far 1
+
+== T2: one GPU-authored UDP send ==
+  [32m✔[0m SEND 256 B -> 127.0.0.1:33257, CQE res=256, receiver payload intact
+
+== T3: 100000 GPU-authored sends through a 8-entry SQ, 8 buffer slots ==
+  [32m✔[0m all sends completed and received in order, no corruption/poison
+    100000 CQEs, 100000 datagrams, missing 0, reordered 0, corrupt 0, poison 0, cqe errors 0
+    SQ wraparounds 12500, khead PCIe reloads 12501 (0.13/send), SQ-full spins 0, slot-wait spins 0
+    122734 sends/s end-to-end (one GPU thread, flow-controlled; not a perf number)
+
+== T4: idle gaps vs sq_thread_idle = 20 ms ==
+  [32m✔[0m sleeping poller woken exactly once per send; awake poller never
+    10 sends, 60 ms gaps -> 10 wakeup syscalls (expected 10)
+    10 sends, 2 ms gaps -> 0 wakeup syscalls (expected 0)
+
+== T5: SQ-full backpressure (burst into a sleeping poller) ==
+  [32m✔[0m SQ filled, GPU waited on khead, all NOPs completed exactly once
+    64 NOPs, max SQ in flight 8/8, SQ-full spins 2337, wakeup syscalls 1 (M1: 2-5)
+
+== Summary ==
+  [32m✔[0m GPU-authored io_uring submission from Rust host: WORKS
+    CPU submit-side syscalls: 12 (SQ_WAKEUP only, 0 with flag still set after grace); CPU SQ tail writes: 0 (Sq consumed by into_gpu)
+    SQPOLL thread work time (fdinfo SqWorkTime): 243379 µs
+
+#### run 3/5
+== Setup ==
+  [32m✔[0m io_uring_setup(SQPOLL|NO_MMAP|NO_SQARRAY) raw syscall: flags 0x14002, SQ 8 / CQ 16, sq_thread_idle 20 ms
+  [32m✔[0m SQPOLL thread tid 834020 on CPU -1
+  GPU: NVIDIA GeForce RTX 4090 Laptop GPU (sm_89), pageableMemoryAccess=1
+  [32m✔[0m cudaHostRegister(live ring region, 8192 B) -> device base 0x7f90a6114000
+
+== T1: GPU-authored NOP ==
+  [32m✔[0m NOP written by GPU, consumed by SQPOLL, CQE res=0
+    wakeup syscalls so far 1
+
+== T2: one GPU-authored UDP send ==
+  [32m✔[0m SEND 256 B -> 127.0.0.1:56397, CQE res=256, receiver payload intact
+
+== T3: 100000 GPU-authored sends through a 8-entry SQ, 8 buffer slots ==
+  [32m✔[0m all sends completed and received in order, no corruption/poison
+    100000 CQEs, 100000 datagrams, missing 0, reordered 0, corrupt 0, poison 0, cqe errors 0
+    SQ wraparounds 12500, khead PCIe reloads 12500 (0.12/send), SQ-full spins 0, slot-wait spins 0
+    123373 sends/s end-to-end (one GPU thread, flow-controlled; not a perf number)
+
+== T4: idle gaps vs sq_thread_idle = 20 ms ==
+  [32m✔[0m sleeping poller woken exactly once per send; awake poller never
+    10 sends, 60 ms gaps -> 10 wakeup syscalls (expected 10)
+    10 sends, 2 ms gaps -> 0 wakeup syscalls (expected 0)
+
+== T5: SQ-full backpressure (burst into a sleeping poller) ==
+  [32m✔[0m SQ filled, GPU waited on khead, all NOPs completed exactly once
+    64 NOPs, max SQ in flight 8/8, SQ-full spins 2043, wakeup syscalls 1 (M1: 2-5)
+
+== Summary ==
+  [32m✔[0m GPU-authored io_uring submission from Rust host: WORKS
+    CPU submit-side syscalls: 12 (SQ_WAKEUP only, 0 with flag still set after grace); CPU SQ tail writes: 0 (Sq consumed by into_gpu)
+    SQPOLL thread work time (fdinfo SqWorkTime): 233516 µs
+
+#### run 4/5
+== Setup ==
+  [32m✔[0m io_uring_setup(SQPOLL|NO_MMAP|NO_SQARRAY) raw syscall: flags 0x14002, SQ 8 / CQ 16, sq_thread_idle 20 ms
+  [32m✔[0m SQPOLL thread tid 834186 on CPU -1
+  GPU: NVIDIA GeForce RTX 4090 Laptop GPU (sm_89), pageableMemoryAccess=1
+  [32m✔[0m cudaHostRegister(live ring region, 8192 B) -> device base 0x7f90a6114000
+
+== T1: GPU-authored NOP ==
+  [32m✔[0m NOP written by GPU, consumed by SQPOLL, CQE res=0
+    wakeup syscalls so far 1
+
+== T2: one GPU-authored UDP send ==
+  [32m✔[0m SEND 256 B -> 127.0.0.1:47246, CQE res=256, receiver payload intact
+
+== T3: 100000 GPU-authored sends through a 8-entry SQ, 8 buffer slots ==
+  [32m✔[0m all sends completed and received in order, no corruption/poison
+    100000 CQEs, 100000 datagrams, missing 0, reordered 0, corrupt 0, poison 0, cqe errors 0
+    SQ wraparounds 12500, khead PCIe reloads 12500 (0.12/send), SQ-full spins 0, slot-wait spins 0
+    123514 sends/s end-to-end (one GPU thread, flow-controlled; not a perf number)
+
+== T4: idle gaps vs sq_thread_idle = 20 ms ==
+  [32m✔[0m sleeping poller woken exactly once per send; awake poller never
+    10 sends, 60 ms gaps -> 10 wakeup syscalls (expected 10)
+    10 sends, 2 ms gaps -> 0 wakeup syscalls (expected 0)
+
+== T5: SQ-full backpressure (burst into a sleeping poller) ==
+  [32m✔[0m SQ filled, GPU waited on khead, all NOPs completed exactly once
+    64 NOPs, max SQ in flight 8/8, SQ-full spins 2091, wakeup syscalls 1 (M1: 2-5)
+
+== Summary ==
+  [32m✔[0m GPU-authored io_uring submission from Rust host: WORKS
+    CPU submit-side syscalls: 12 (SQ_WAKEUP only, 0 with flag still set after grace); CPU SQ tail writes: 0 (Sq consumed by into_gpu)
+    SQPOLL thread work time (fdinfo SqWorkTime): 243000 µs
+
+#### run 5/5
+== Setup ==
+  [32m✔[0m io_uring_setup(SQPOLL|NO_MMAP|NO_SQARRAY) raw syscall: flags 0x14002, SQ 8 / CQ 16, sq_thread_idle 20 ms
+  [32m✔[0m SQPOLL thread tid 834345 on CPU -1
+  GPU: NVIDIA GeForce RTX 4090 Laptop GPU (sm_89), pageableMemoryAccess=1
+  [32m✔[0m cudaHostRegister(live ring region, 8192 B) -> device base 0x7f90a6114000
+
+== T1: GPU-authored NOP ==
+  [32m✔[0m NOP written by GPU, consumed by SQPOLL, CQE res=0
+    wakeup syscalls so far 1
+
+== T2: one GPU-authored UDP send ==
+  [32m✔[0m SEND 256 B -> 127.0.0.1:36109, CQE res=256, receiver payload intact
+
+== T3: 100000 GPU-authored sends through a 8-entry SQ, 8 buffer slots ==
+  [32m✔[0m all sends completed and received in order, no corruption/poison
+    100000 CQEs, 100000 datagrams, missing 0, reordered 0, corrupt 0, poison 0, cqe errors 0
+    SQ wraparounds 12500, khead PCIe reloads 12520 (0.13/send), SQ-full spins 0, slot-wait spins 1176
+    123256 sends/s end-to-end (one GPU thread, flow-controlled; not a perf number)
+
+== T4: idle gaps vs sq_thread_idle = 20 ms ==
+  [32m✔[0m sleeping poller woken exactly once per send; awake poller never
+    10 sends, 60 ms gaps -> 10 wakeup syscalls (expected 10)
+    10 sends, 2 ms gaps -> 0 wakeup syscalls (expected 0)
+
+== T5: SQ-full backpressure (burst into a sleeping poller) ==
+  [32m✔[0m SQ filled, GPU waited on khead, all NOPs completed exactly once
+    64 NOPs, max SQ in flight 8/8, SQ-full spins 2365, wakeup syscalls 1 (M1: 2-5)
+
+== Summary ==
+  [32m✔[0m GPU-authored io_uring submission from Rust host: WORKS
+    CPU submit-side syscalls: 12 (SQ_WAKEUP only, 0 with flag still set after grace); CPU SQ tail writes: 0 (Sq consumed by into_gpu)
+    SQPOLL thread work time (fdinfo SqWorkTime): 260560 µs
+
+== 5/5 runs passed ==

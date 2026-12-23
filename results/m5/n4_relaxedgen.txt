@@ -1,0 +1,22 @@
+gpu-direct run1: errors=0 timeouts=0 bad_status=0 stale=0 receiver_unclean=false
+gpu-direct run2: errors=0 timeouts=0 bad_status=0 stale=0 receiver_unclean=false
+gpu-direct run3: errors=0 timeouts=0 bad_status=0 stale=0 receiver_unclean=false
+gpu-direct run4: errors=0 timeouts=0 bad_status=0 stale=0 receiver_unclean=false
+gpu-direct run5: errors=0 timeouts=0 bad_status=0 stale=0 receiver_unclean=false
+gpu-direct run6: errors=0 timeouts=0 bad_status=0 stale=0 receiver_unclean=false
+gpu-direct run7: errors=0 timeouts=0 bad_status=0 stale=0 receiver_unclean=false
+gpu-direct run8: errors=0 timeouts=0 bad_status=0 stale=0 receiver_unclean=false
+cpu-send run1: errors=0 timeouts=0 bad_status=0 stale=0 receiver_unclean=false
+cpu-send run2: errors=0 timeouts=0 bad_status=0 stale=0 receiver_unclean=false
+cpu-send run3: errors=0 timeouts=0 bad_status=0 stale=0 receiver_unclean=false
+cpu-send run4: errors=0 timeouts=0 bad_status=0 stale=0 receiver_unclean=false
+cpu-send run5: errors=0 timeouts=0 bad_status=0 stale=0 receiver_unclean=false
+cpu-send run6: errors=0 timeouts=0 bad_status=0 stale=0 receiver_unclean=false
+cpu-send run7: errors=0 timeouts=0 bad_status=0 stale=0 receiver_unclean=false
+cpu-send run8: errors=0 timeouts=0 bad_status=0 stale=0 receiver_unclean=false
+# Earlier batches (same config, gpu-direct, best+relaxedgen, 100k RR each):
+# batch A: 3/3 runs violated  (timeouts=1 stale=1 receiver_unclean=true)
+# batch C: 2/4 runs violated  (timeouts=1 stale_responses=1 receiver_unclean=true)
+# Signature: receiver read the slot's POISON (seq 0xDDDD..) -> stale response -> timeout,
+# i.e. SQPOLL/relay sent the buffer before the GPU's payload stores were visible.
+# Total: 5/23 runs (each <=100k messages) detected a violation. With the release: 0 errors in all runs.

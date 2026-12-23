@@ -1,0 +1,86 @@
+== Setup ==
+  [32m✔[0m io_uring_setup(SQPOLL|NO_MMAP|NO_SQARRAY) raw syscall: flags 0x14002, SQ 8 / CQ 16, sq_thread_idle 20 ms
+  [32m✔[0m SQPOLL thread tid 556997 on CPU 16
+  GPU: NVIDIA GeForce RTX 4090 Laptop GPU (sm_89), pageableMemoryAccess=1
+  [32m✔[0m cudaHostRegister(live ring region, 8192 B) -> device base 0x7f60fb732000
+
+== T1: GPU-authored NOP ==
+  [32m✔[0m NOP written by GPU, consumed by SQPOLL, CQE res=0
+    wakeup syscalls so far 1
+
+== T2: one GPU-authored UDP send ==
+  [32m✔[0m SEND 256 B -> 127.0.0.1:57138, CQE res=256, receiver payload intact
+
+== T3: 100000 GPU-authored sends through a 8-entry SQ, 8 buffer slots ==
+  [32m✔[0m all sends completed and received in order, no corruption/poison
+    100000 CQEs, 100000 datagrams, missing 0, reordered 0, corrupt 0, poison 0, cqe errors 0
+    SQ wraparounds 12500, khead PCIe reloads 12592 (0.13/send), SQ-full spins 0, slot-wait spins 0
+    168210 sends/s end-to-end (one GPU thread, flow-controlled; not a perf number)
+
+== T4: idle gaps vs sq_thread_idle = 20 ms ==
+  [32m✔[0m sleeping poller woken exactly once per send; awake poller never
+    10 sends, 60 ms gaps -> 10 wakeup syscalls (expected 10)
+    10 sends, 2 ms gaps -> 0 wakeup syscalls (expected 0)
+
+== T5: SQ-full backpressure (burst into a sleeping poller) ==
+  [32m✔[0m SQ filled, GPU waited on khead, all NOPs completed exactly once
+    64 NOPs, max SQ in flight 8/8, SQ-full spins 3196, wakeup syscalls 1 (M1: 2-5)
+
+== T8: slot gate under pressure (send burst into a sleeping poller) ==
+  [32m✔[0m GPU waited for CQEs before reusing buffers; all payloads intact
+    64 sends, 64 CQEs, 64 datagrams: missing 0, reordered/dup 0, corrupt 0, poison 0; slot-wait spins 2366
+
+== T7: CQ overflow (64 NOPs into a 16-entry CQ, reaper paused) ==
+  [32m✔[0m kernel kept overflowed CQEs (NODROP); flushed via GETEVENTS; each reaped exactly once
+    overflow flag seen: true; GPU published 64/64 SQEs while reaping was paused; 64/64 CQEs; 4 flush syscalls
+
+== T6: 24 GPU-authored sends to a closed port (127.0.0.1:34680) ==
+  [32m✔[0m every SQE got a CQE; ECONNREFUSED surfaced as res<0; slots still recycled
+    24 CQEs: 12 x -ECONNREFUSED, 12 x success (UDP reports the ICMP error on the next send, then clears it)
+
+== Summary ==
+  [32m✔[0m GPU-authored io_uring submission from Rust host: WORKS
+    CPU submit-side syscalls: 14 (SQ_WAKEUP only, 0 with flag still set after grace); CPU SQ tail writes: 0 (Sq consumed by into_gpu)
+    SQPOLL thread work time (fdinfo SqWorkTime): 254249 µs
+== Setup ==
+  [32m✔[0m io_uring_setup(SQPOLL|NO_MMAP|NO_SQARRAY) raw syscall: flags 0x14002, SQ 8 / CQ 16, sq_thread_idle 20 ms
+  [32m✔[0m SQPOLL thread tid 557215 on CPU 27
+  GPU: NVIDIA GeForce RTX 4090 Laptop GPU (sm_89), pageableMemoryAccess=1
+  [32m✔[0m cudaHostRegister(live ring region, 8192 B) -> device base 0x7f60fb732000
+
+== N1 (negative control): SQE written, tail never published ==
+  [32m✔[0m fault detected: kernel never consumed the unpublished SQE
+    0 CQEs after 200 ms (expected 0)
+
+== Summary ==
+  [32m✔[0m negative control behaved as expected
+    CPU submit-side syscalls: 1 (SQ_WAKEUP only, 0 with flag still set after grace); CPU SQ tail writes: 0 (Sq consumed by into_gpu)
+    SQPOLL thread work time (fdinfo SqWorkTime): 0 µs
+== Setup ==
+  [32m✔[0m io_uring_setup(SQPOLL|NO_MMAP|NO_SQARRAY) raw syscall: flags 0x14002, SQ 8 / CQ 16, sq_thread_idle 20 ms
+  [32m✔[0m SQPOLL thread tid 557218 on CPU -1
+  GPU: NVIDIA GeForce RTX 4090 Laptop GPU (sm_89), pageableMemoryAccess=1
+  [32m✔[0m cudaHostRegister(live ring region, 8192 B) -> device base 0x7f60fb732000
+
+== N2 (negative control, informational): no fences, relaxed tail store ==
+  [32m✔[0m ordering violation OBSERVED
+    100000 sends: missing 13, reordered/dup 0, corrupt 3, poison 10, cqe errors 0, GPU stall: no
+
+== Summary ==
+  [32m✔[0m negative control behaved as expected
+    CPU submit-side syscalls: 2 (SQ_WAKEUP only, 0 with flag still set after grace); CPU SQ tail writes: 0 (Sq consumed by into_gpu)
+    SQPOLL thread work time (fdinfo SqWorkTime): 240855 µs
+== Setup ==
+  [32m✔[0m io_uring_setup(SQPOLL|NO_MMAP|NO_SQARRAY) raw syscall: flags 0x14002, SQ 8 / CQ 16, sq_thread_idle 20 ms
+  [32m✔[0m SQPOLL thread tid 557277 on CPU 27
+  GPU: NVIDIA GeForce RTX 4090 Laptop GPU (sm_89), pageableMemoryAccess=1
+  [32m✔[0m cudaHostRegister(live ring region, 8192 B) -> device base 0x7f60fb732000
+
+== N3 (negative control): buffers reused before their CQE (sleeping-poller burst) ==
+  [32m✔[0m fault detected by receiver/poison checks
+    64 sends, 64 CQEs, 64 datagrams: missing 8, reordered/dup 7, corrupt 0, poison 1; slot-wait spins 0
+
+== Summary ==
+  [32m✔[0m negative control behaved as expected
+    CPU submit-side syscalls: 1 (SQ_WAKEUP only, 0 with flag still set after grace); CPU SQ tail writes: 0 (Sq consumed by into_gpu)
+    SQPOLL thread work time (fdinfo SqWorkTime): 16 µs

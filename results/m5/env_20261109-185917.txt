@@ -1,0 +1,17 @@
+== Platform ==
+  [32m✔[0m CPU                          AMD Ryzen 9 7945HX with Radeon Graphics
+  [32m✔[0m GPU / driver                 NVIDIA GeForce RTX 4090 Laptop GPU, 615.78.08
+  [32m✔[0m Kernel module                NVIDIA Open Kernel Module
+  [32m✔[0m Linux kernel                 Linux 7.2.15-arch1-1
+== io_uring ==
+  [32m✔[0m CONFIG_IO_URING              CONFIG_IO_URING=y
+  [32m✔[0m io_uring_disabled            0 (enabled for all users)
+  [32m✔[0m liburing                     liburing 2.15-1
+== GPU access to host memory ==
+  [32m✔[0m HMM (CONFIG_HMM_MIRROR)      CONFIG_HMM_MIRROR=y
+  [32m✔[0m nvidia_uvm HMM               enabled (uvm_disable_hmm=N)
+== Toolchain ==
+  [32m✔[0m CUDA (nvcc)                  release 13.4
+  [32m✔[0m Rust                         rustc 1.99.1 (58cf8f9c3 2026-10-13)
+  [32m✔[0m cmake (BoringSSL)            cmake version 4.4.5
+  [32m✔[0m gcc                          gcc (GCC) 16.2.1 20260810

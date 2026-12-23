@@ -1,0 +1,17 @@
+CPU-observed latency from ping to publish, 50000 iterations each (pinned cores 2/3)
+variant                                                      p50 ns   p90 ns   p99 ns
+relaxed pong (unordered lower bound)                           1092     1333     1483
+release pong                                                   2024     2254     2334
+8x8B SQE + threadfence + release   [current gpu-direct]        3106     3336     3387
+8x8B SQE + release (1 barrier)                                 2064     2295     2384
+4x16B SQE + release                                            2074     2275     2405
+pre-staged SQE: 4B len + release                               1994     2064     2204
+pre-staged SQE: release only                                   1994     2074     2334
+threadfence (idle) + relaxed                                   2024     2224     2344
+GPU ready -> CPU relay -> SQE+tail [cpu-uring path]            2024     2244     2505
+current + 2-load doorbell poll    [current kernel]             2856     3717     4098
+pre-staged+fenced SQE, relaxed tail [optimized direct]          892      962     1292
+GPU relaxed ready -> CPU relay     [optimized relay]           1362     1412     1483
+  + observer reads SQE: pre-staged (GPU-written, cold)          892      952     1373
+  + observer reads SQE: pre-staged, CPU-warmed                  912     1282     1413
+  + observer reads SQE: relay (CPU-written)                    1363     1413     1473

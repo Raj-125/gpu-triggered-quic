@@ -1,0 +1,10 @@
+[package]
+name = "gtq-recv"
+version.workspace = true
+edition.workspace = true
+description = "Receiver process (UDP and QUIC): validates requests and returns the sequence number (no GPU)"
+
+[dependencies]
+libc.workspace = true
+gtq-wire.workspace = true
+quiche.workspace = true

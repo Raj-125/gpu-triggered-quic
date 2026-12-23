@@ -1,0 +1,18 @@
+[workspace]
+resolver = "2"
+members = ["gtq-uring", "gtq-cuda", "gtq-wire", "gtq-bench", "gtq-recv"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+
+[workspace.dependencies]
+libc = "0.2"
+gtq-uring = { path = "gtq-uring" }
+gtq-cuda = { path = "gtq-cuda" }
+gtq-wire = { path = "gtq-wire" }
+gtq-recv = { path = "gtq-recv" }
+quiche = "=0.30.0"
+
+[profile.release]
+debug = 1

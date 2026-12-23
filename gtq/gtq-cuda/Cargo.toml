@@ -1,0 +1,9 @@
+[package]
+name = "gtq-cuda"
+version.workspace = true
+edition.workspace = true
+description = "CUDA kernels (nvcc via build.rs) and thin FFI for GPU-authored io_uring SQEs"
+links = "gtq_cuda"
+
+[dependencies]
+libc.workspace = true

@@ -1,0 +1,13 @@
+[package]
+name = "gtq-bench"
+version.workspace = true
+edition.workspace = true
+description = "Sender harness: GPU-authored io_uring probe (M2), later UDP/QUIC RR benchmarks"
+
+[dependencies]
+libc.workspace = true
+gtq-uring.workspace = true
+gtq-cuda.workspace = true
+gtq-wire.workspace = true
+gtq-recv.workspace = true
+quiche.workspace = true
